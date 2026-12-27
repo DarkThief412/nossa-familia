@@ -2,13 +2,14 @@
 (async () => {
   const diz = (t) => { document.querySelector('#recado').textContent = t; };
   const h = location.hash.match(/^#k=([\w-]{43})/); let k = h?.[1];
-  try { if (k) localStorage.setItem('chave', k); else k = localStorage.getItem('chave'); } catch { /* navegação privada */ }
+  const gaveta = 'chave' + (location.pathname.match(/\/([pt])\/$/)?.[1] ?? ''); // cada link guarda a sua chave
+  try { if (k) localStorage.setItem(gaveta, k); else k = localStorage.getItem(gaveta); } catch { /* navegação privada */ }
   if (!k) return diz('Para abrir, toque no link que você recebeu no WhatsApp.');
   if (!globalThis.crypto?.subtle) return diz('Este navegador é antigo. Abra o link no Chrome ou no Safari.');
   let chave; const abre = async (n) => { const r = await fetch(`${n}.bin`); if (!r.ok) throw new Error('rede'); const b = await r.arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, chave, b.slice(12)); };
   let p;
   try { chave = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']); p = JSON.parse(new TextDecoder().decode(await abre('app'))); } catch (e) {
-    if (e.name === 'OperationError') { try { localStorage.removeItem('chave'); } catch { /* idem */ } return diz('Este link está incompleto. Peça o link de novo.'); }
+    if (e.name === 'OperationError') { try { localStorage.removeItem(gaveta); } catch { /* idem */ } return diz('Este link está incompleto. Peça o link de novo.'); }
     diz('Não consegui abrir. Veja se a internet está funcionando.'); const b = document.createElement('button'); b.textContent = 'Tentar de novo'; b.onclick = () => location.reload(); document.querySelector('#recado').after(b); return; }
   // As fotos só são abertas quando chegam perto da tela.
   const prontas = new Map(), foto = (id) => { if (!prontas.has(id)) { const x = abre(id).then((b) => URL.createObjectURL(new Blob([b], { type: 'image/jpeg' }))); x.catch(() => prontas.delete(id)); prontas.set(id, x); } return prontas.get(id); };
