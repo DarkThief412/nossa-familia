@@ -16,7 +16,7 @@
   const atr = (e) => e.localName === 'image' ? 'href' : 'src', id = (e) => e.getAttribute(atr(e))?.match(/^data:image\/gif.*#(\w+)$/)?.[1];
   const olho = new IntersectionObserver((l) => l.forEach((x) => { if (!x.isIntersecting) return; olho.unobserve(x.target); const i = id(x.target); if (i) foto(i).then((u) => x.target.setAttribute(atr(x.target), u)).catch(() => {}); }), { rootMargin: '700px' });
   new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) [n, ...n.querySelectorAll('img,image')].forEach((e) => { if (/^(img|image)$/.test(e.localName) && id(e)) olho.observe(e); }); }))).observe(document.documentElement, { childList: true, subtree: true });
-  history.replaceState(null, '', h ? '#/inicio' : location.hash || '#/inicio');
+  history.replaceState(null, '', h ? '#/linhagem' : location.hash || '#/linhagem');
   document.querySelector('#estilo-porta').remove(); document.title = p.titulo; document.body.innerHTML = p.corpo;
   const s = document.createElement('style'); s.textContent = p.css; document.head.append(s);
   const j = document.createElement('script'); j.type = 'module'; j.src = URL.createObjectURL(new Blob([p.js], { type: 'text/javascript' })); document.body.append(j);
